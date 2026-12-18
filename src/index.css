@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #f8f7f4;
+    color: #1e242b;
+  }
+
+  .font-serif-kr {
+    font-family: 'Noto Serif KR', Georgia, serif;
+  }
+}
