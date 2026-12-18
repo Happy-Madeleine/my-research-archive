@@ -12,6 +12,8 @@ export default function IdeaModal({
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState(IDEA_CATEGORIES[0]);
   const [status, setStatus] = useState(IDEA_STATUSES[0]);
+  const [targetJournal, setTargetJournal] = useState('');
+  const [visibility, setVisibility] = useState('private');
   const [content, setContent] = useState('');
 
   useEffect(() => {
@@ -19,11 +21,15 @@ export default function IdeaModal({
       setTitle(initialData.title || '');
       setCategory(initialData.category || IDEA_CATEGORIES[0]);
       setStatus(initialData.status || IDEA_STATUSES[0]);
+      setTargetJournal(initialData.targetJournal || '');
+      setVisibility(initialData.visibility || 'private');
       setContent(initialData.content || '');
     } else {
       setTitle('');
       setCategory(defaultCategory || IDEA_CATEGORIES[0]);
       setStatus(IDEA_STATUSES[0]);
+      setTargetJournal('');
+      setVisibility('private');
       setContent('');
     }
   }, [initialData, defaultCategory, isOpen]);
@@ -41,6 +47,8 @@ export default function IdeaModal({
       title: title.trim(),
       category,
       status,
+      targetJournal: targetJournal.trim(),
+      visibility,
       updatedAt: today,
       content: content.trim(),
     });
@@ -49,10 +57,10 @@ export default function IdeaModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-xl rounded-2xl border border-[#E5E2DC] bg-white p-6 shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E5E2DC] bg-white p-6 shadow-xl">
         <div className="mb-5 flex items-center justify-between border-b border-[#EFECE6] pb-3">
           <h2 className="font-serif-kr text-lg font-bold text-[#1E242B]">
-            {initialData ? '아이디어·초고 수정' : '새 아이디어·초고 작성'}
+            {initialData ? '논문·초고 수정' : '새 논문·초고 작성'}
           </h2>
           <button
             type="button"
@@ -74,7 +82,7 @@ export default function IdeaModal({
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="예: AI 리터러시 특강 강의안 초안"
+              placeholder="예: 생성형 AI 활용 과정 중심 글쓰기 수업 효과성 분석"
               className="w-full rounded-xl border border-[#D8D3C8] px-3.5 py-2.5 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/15"
             />
           </div>
@@ -98,7 +106,7 @@ export default function IdeaModal({
             </div>
             <div>
               <label className="mb-1.5 block text-sm font-medium text-[#374151]">
-                진행 상태
+                작성·투고 상태
               </label>
               <select
                 value={status}
@@ -114,16 +122,44 @@ export default function IdeaModal({
             </div>
           </div>
 
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-[#374151]">
+                목표 학술지 / 발표처
+              </label>
+              <input
+                type="text"
+                value={targetJournal}
+                onChange={(e) => setTargetJournal(e.target.value)}
+                placeholder="예: 한국교육공학연구"
+                className="w-full rounded-xl border border-[#D8D3C8] px-3.5 py-2.5 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/15"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-[#374151]">
+                공개 범위
+              </label>
+              <select
+                value={visibility}
+                onChange={(e) => setVisibility(e.target.value)}
+                className="w-full rounded-xl border border-[#D8D3C8] bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/15"
+              >
+                <option value="private">연구실 비공개 (연구원·관리자만)</option>
+                <option value="public">전체 공개 (방문자 열람 가능)</option>
+              </select>
+            </div>
+          </div>
+
           <div>
             <label className="mb-1.5 block text-sm font-medium text-[#374151]">
-              본문 내용 <span className="text-rose-600">*</span>
+              본문 / 초고 내용 <span className="text-rose-600">*</span>
             </label>
             <textarea
               required
-              rows={7}
+              rows={6}
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="강의 아이디어, 칼럼 개요, 연구 메모 등을 자유롭게 작성하세요."
+              placeholder="논문 초록, 강의 아이디어, 연구 메모 등을 자유롭게 작성하세요."
               className="w-full rounded-xl border border-[#D8D3C8] px-3.5 py-2.5 text-sm leading-relaxed outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/15"
             />
           </div>
