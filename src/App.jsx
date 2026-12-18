@@ -24,6 +24,7 @@ import {
   Globe,
   Database,
   Users,
+  KeyRound,
 } from 'lucide-react';
 import {
   onAuthStateChanged,
@@ -60,6 +61,8 @@ import TaskModal from './components/TaskModal';
 import MeetingModal from './components/MeetingModal';
 import AiLabPanel from './components/AiLabPanel';
 import AdminPanel from './components/AdminPanel';
+import ApiKeyModal, { GEMINI_KEY_STORAGE } from './components/ApiKeyModal';
+import AiIdeaGenerator from './components/AiIdeaGenerator';
 
 const IDEA_STATUS_STYLE = {
   아이디어: 'bg-amber-50 text-amber-800 border-amber-200',
@@ -140,6 +143,14 @@ export default function App() {
 
   const [isIdeaModalOpen, setIsIdeaModalOpen] = useState(false);
   const [editingIdea, setEditingIdea] = useState(null);
+
+  const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
+  const [hasApiKey, setHasApiKey] = useState(() =>
+    Boolean(
+      typeof window !== 'undefined' &&
+        localStorage.getItem(GEMINI_KEY_STORAGE)
+    )
+  );
 
   const normalizedEmail = user?.email ? user.email.toLowerCase() : '';
   const isSuperAdmin = normalizedEmail === ADMIN_EMAIL.toLowerCase();
@@ -603,6 +614,20 @@ export default function App() {
                           <AlertCircle className="h-3.5 w-3.5" />
                           미등록 계정 — 공개 자료만 열람 가능
                         </span>
+                      )}
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => setIsApiKeyModalOpen(true)}
+                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                            hasApiKey
+                              ? 'border-[#D4DCE6] bg-[#F4F7FA] text-[#1E3A5F] hover:bg-[#E8EEF5]'
+                              : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                          }`}
+                        >
+                          <KeyRound className="h-3.5 w-3.5" />
+                          <span>AI 설정(Gemini API 키)</span>
+                        </button>
                       )}
                       <button
                         type="button"
@@ -1209,6 +1234,26 @@ export default function App() {
         {/* 6. 논문·초고 현황 */}
         {activeTab === 'ideas' && (
           <section className="space-y-6">
+            {isAdmin && (
+              <AiIdeaGenerator
+                researchItems={researchItems}
+                hasApiKey={hasApiKey}
+                onOpenApiKeyModal={() => setIsApiKeyModalOpen(true)}
+                onSaveToFirestore={async (draftData) => {
+                  await addDoc(collection(db, 'contentIdeas'), {
+                    ...draftData,
+                    createdAt: serverTimestamp(),
+                  });
+                  if (
+                    selectedCategory !== '전체' &&
+                    selectedCategory !== draftData.category
+                  ) {
+                    setSelectedCategory('전체');
+                  }
+                }}
+              />
+            )}
+
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2">
                 {['전체', ...IDEA_CATEGORIES].map((cat) => (
@@ -1390,6 +1435,14 @@ export default function App() {
           selectedCategory === '전체' ? IDEA_CATEGORIES[0] : selectedCategory
         }
       />
+
+      {isAdmin && (
+        <ApiKeyModal
+          isOpen={isApiKeyModalOpen}
+          onClose={() => setIsApiKeyModalOpen(false)}
+          onKeyChange={(val) => setHasApiKey(Boolean(val))}
+        />
+      )}
     </div>
   );
 }
