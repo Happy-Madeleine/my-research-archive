@@ -96,6 +96,9 @@ export default function App() {
       }
       return [ideaData, ...prev];
     });
+    if (selectedCategory !== '전체' && selectedCategory !== ideaData.category) {
+      setSelectedCategory(ideaData.category);
+    }
   };
 
   const handleDeleteIdea = (id) => {
@@ -424,6 +427,9 @@ export default function App() {
         onClose={() => setIsIdeaModalOpen(false)}
         onSave={handleSaveIdea}
         initialData={editingIdea}
+        defaultCategory={
+          selectedCategory === '전체' ? IDEA_CATEGORIES[0] : selectedCategory
+        }
       />
     </div>
   );

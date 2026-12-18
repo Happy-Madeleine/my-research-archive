@@ -2,7 +2,13 @@ import { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { IDEA_CATEGORIES, IDEA_STATUSES } from '../data/sampleData';
 
-export default function IdeaModal({ isOpen, onClose, onSave, initialData }) {
+export default function IdeaModal({
+  isOpen,
+  onClose,
+  onSave,
+  initialData,
+  defaultCategory,
+}) {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState(IDEA_CATEGORIES[0]);
   const [status, setStatus] = useState(IDEA_STATUSES[0]);
@@ -16,11 +22,11 @@ export default function IdeaModal({ isOpen, onClose, onSave, initialData }) {
       setContent(initialData.content || '');
     } else {
       setTitle('');
-      setCategory(IDEA_CATEGORIES[0]);
+      setCategory(defaultCategory || IDEA_CATEGORIES[0]);
       setStatus(IDEA_STATUSES[0]);
       setContent('');
     }
-  }, [initialData, isOpen]);
+  }, [initialData, defaultCategory, isOpen]);
 
   if (!isOpen) return null;
 
